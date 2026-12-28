@@ -9,7 +9,7 @@ Put your names here: Dev A = ______ , Dev B = ______
 
 ## Phase 1: working simulation (done)
 
-Dashboard, payout links, CSV upload, claim page, status tracking, and live-mode code that has not yet run against the real AnomaPay.
+On `main`: dashboard, payout links, CSV upload, claim page, status tracking, and live-mode code that has not yet run against the real AnomaPay.
 
 ## Phase 2: get connected (Dec 29 – Jan 2)
 
@@ -60,6 +60,6 @@ Dashboard, payout links, CSV upload, claim page, status tracking, and live-mode 
 | `src/lib/engine/`, `src/lib/anoma/`, `src/app/api/route/` | `src/components/`, `src/app/` (except `api/route`), `src/lib/server/`, `supabase/` |
 
 - Agree before changing shared files: `src/lib/engine/types.ts`, `src/lib/link.ts`, `src/lib/payouts.ts`.
-- One branch per task, such as `a3-real-api`. The other developer reviews it before merging.
+- Start each task from an up-to-date `main`, on its own branch, such as `a3-real-api`. The other developer reviews it before merging.
 - Run `npm test` and `npm run build` before asking for a review.
 - Never commit `.env.local`, and never paste a funded claim link in a public chat or issue.
