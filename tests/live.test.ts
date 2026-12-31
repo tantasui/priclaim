@@ -20,6 +20,17 @@ vi.mock("@anomaorg/anoma-app-sdk", async original => ({
   deserializeResourcesPayload: async (_: unknown, list: { payload: string }[]) => list.map(i => notes.byBlob.get(i.payload)),
 }));
 
+const wallet = vi.hoisted(() => ({ allowance: 0n, balance: 5_000n, approvals: [] as unknown[][], signed: [] as any[] }));
+vi.mock("wagmi/actions", () => ({
+  switchChain: async () => {},
+  readContract: async (_: unknown, call: { functionName: string }) => (call.functionName === "balanceOf" ? wallet.balance : wallet.allowance),
+  waitForTransactionReceipt: async () => ({ status: "success" }),
+  getWalletClient: async () => ({
+    writeContract: async (call: { args: unknown[] }) => { wallet.approvals.push(call.args); return "0xa1"; },
+    signTypedData: async (data: unknown) => { wallet.signed.push(data); return `0x${"11".repeat(65)}`; },
+  }),
+}));
+
 const FORWARDER = `0x${"22".repeat(20)}` as Address;
 const TOKEN = `0x${"33".repeat(20)}` as Address;
 const DEPOSIT = "0x5aAeb6053F3E94C9b9A09f33669435E7Ef1BeAed" as Address;
@@ -58,6 +69,7 @@ beforeAll(async () => {
 
 beforeEach(() => {
   owned = new Map(); sent = []; routes = []; spent = []; outcome = "completed"; notes.byBlob.clear();
+  Object.assign(wallet, { allowance: 0n, approvals: [], signed: [] });
   vi.stubGlobal("fetch", async (url: string, init?: RequestInit) => {
     const body = init?.body ? JSON.parse(String(init.body)) : undefined;
     const reply = (data: unknown) => new Response(JSON.stringify(data));
@@ -158,4 +170,20 @@ it("reports a failed transaction", async () => {
   giveNote(payoutKeyring(link.seed), 1_200n);
   outcome = "failed";
   await expect(engine().claim({ link, address: RECIPIENT, toChainId: 56, save: nothing }, nothing)).rejects.toThrow("proof failed");
+});
+
+it("approves exactly the deposit amount, and only when needed", async () => {
+  const deposit = () => engine().deposit({ keyring: business(), wallet: RECIPIENT, asset, amount: 700n }, nothing);
+  await deposit();
+  expect(wallet.approvals).toEqual([[expect.any(String), 700n]]);
+  expect(wallet.signed[0].message.permitted).toEqual({ token: TOKEN, amount: 700n });
+  expect(sent).toHaveLength(1);
+  wallet.allowance = 700n;
+  await deposit();
+  expect(wallet.approvals).toHaveLength(1);
+});
+
+it("stops a deposit the wallet cannot cover before asking for approval", async () => {
+  await expect(engine().deposit({ keyring: business(), wallet: RECIPIENT, asset, amount: 9_000n }, nothing)).rejects.toThrow("does not hold enough");
+  expect(wallet.approvals).toHaveLength(0);
 });

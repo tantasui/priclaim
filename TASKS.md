@@ -31,7 +31,7 @@ On `main`: dashboard, payout links, CSV upload, claim page, status tracking, and
 - [ ] A5. Real deposit, payout and claim on BNB Chain, with a small amount.
 - [ ] A6. Real claim delivered to Base or Arbitrum.
 - [ ] A7. Test failures: closing the tab mid-claim, claiming twice, an expired quote, a refund.
-- [ ] A8. Approve only the deposit amount instead of an unlimited amount (`deposit` in `src/lib/engine/live.ts`).
+- [x] A8. Approve only the deposit amount instead of an unlimited amount (`deposit` in `src/lib/engine/live.ts`).
 
 **Dev B**
 - [ ] B5. Have 3 people who don't use crypto privacy tools claim a payout. Time them and note where they get stuck.

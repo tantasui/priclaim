@@ -5,7 +5,7 @@ import {
   type AppResource, type Parameters, type Receiver, type SupportedChainConfig, type TokenRegistry, type UserKeyring,
 } from "@anomaorg/anoma-app-sdk";
 import { getWalletClient, switchChain, waitForTransactionReceipt, readContract } from "wagmi/actions";
-import { bytesToBigInt, bytesToHex, erc20Abi, hexToBytes, maxUint256, type Address, type Hex } from "viem";
+import { bytesToBigInt, bytesToHex, erc20Abi, hexToBytes, type Address, type Hex } from "viem";
 import { AnomaApi } from "../anoma/api";
 import { payoutKeyring } from "../anoma/keys";
 import { CHAINS, SYMBOLS } from "../chains";
@@ -174,7 +174,7 @@ export class LiveEngine implements Engine {
     if (held < amount) throw new Error(`Your wallet does not hold enough ${token.symbol} on this chain.`);
     const allowed = await readContract(wagmiConfig, { ...onchain, functionName: "allowance", args: [wallet, PERMIT2] });
     if (allowed < amount) {
-      const hash = await client.writeContract({ address: token.address, abi: erc20Abi, functionName: "approve", args: [PERMIT2, maxUint256] });
+      const hash = await client.writeContract({ address: token.address, abi: erc20Abi, functionName: "approve", args: [PERMIT2, amount] });
       const receipt = await waitForTransactionReceipt(wagmiConfig, { hash, chainId });
       if (receipt.status !== "success") throw new TransactionFailed("The token approval failed.");
     }
